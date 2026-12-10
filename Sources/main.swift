@@ -44,6 +44,24 @@ if args.count >= 3, args[1] == "--analyze" {
     exit(0)
 }
 
+// 功耗压测：PeekGuard --bench 秒数 间隔秒 图片（间隔 0 = 连续跑）
+if args.count >= 5, args[1] == "--bench", let dur = Double(args[2]), let gap = Double(args[3]) {
+    let an = FaceAnalyzer()
+    guard let cg = Img.load(URL(fileURLWithPath: args[4])), let fr = Frame(cgImage: cg) else { print("读不了图"); exit(1) }
+    let cfg = Config()
+    let t0 = Date()
+    var n = 0, faces = 0
+    while Date().timeIntervalSince(t0) < dur {
+        // 每次新建 Frame，模拟真实取帧后的完整流程（含转 CGImage）
+        let f = Frame(cgImage: cg) ?? fr
+        faces = an.analyze(f, cfg: cfg, people: []).faces.count
+        n += 1
+        if gap > 0 { Thread.sleep(forTimeInterval: gap) }
+    }
+    print(String(format: "bench: %d 次, %d 张脸/次, %.1f 秒, CPU %.2f 秒", n, faces, Date().timeIntervalSince(t0), Engine.cpuSeconds()))
+    exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = AppController()
 app.delegate = delegate

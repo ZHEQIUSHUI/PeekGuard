@@ -45,6 +45,14 @@ build/PeekGuard.app/Contents/MacOS/PeekGuard --analyze /tmp/out photo1.jpg photo
 
 打印检测到的人脸、角度、两两相似度和耗时，对齐后的人脸存到输出目录。
 
+功耗压测（配合 `sudo powermetrics --samplers cpu_power,gpu_power,ane_power`）：
+
+```bash
+build/PeekGuard.app/Contents/MacOS/PeekGuard --bench 60 3 photo.jpg   # 60 秒内每 3 秒分析一次；间隔 0 为连续跑
+```
+
+M5 MacBook Air 实测（不含摄像头硬件本身）：一次分析单人约 7 ms / 7 mJ，6 人约 15 ms / 15 mJ；每 3 秒一次平均只增加约 2–5 mW。
+
 ## 使用
 
 1. 打开应用，允许摄像头权限
