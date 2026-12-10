@@ -75,3 +75,7 @@ M5 MacBook Air 实测（不含摄像头硬件本身）：一次分析单人约 7
 4. 在「动作」页选择要隐藏或遮挡的应用，可以先点「测试」看效果
 
 数据保存在 `~/Library/Application Support/PeekGuard/`，只在本机。
+
+## 许可
+
+代码采用 MIT 许可（见 `LICENSE`）。Release 包内附带的 InsightFace 人脸识别模型仅限非商业用途，详见 `THIRD_PARTY_NOTICES.md`。

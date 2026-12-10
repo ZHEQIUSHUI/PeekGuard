@@ -44,7 +44,9 @@ jobs:
         run: |
           swiftc --version
           ./build.sh
-          ditto -c -k --keepParent build/PeekGuard.app PeekGuard.zip
+          mkdir -p dist && cp -R build/PeekGuard.app LICENSE THIRD_PARTY_NOTICES.md dist/
+          cp LICENSE THIRD_PARTY_NOTICES.md build/PeekGuard.app/Contents/Resources/
+          ditto -c -k dist PeekGuard.zip
 
       - name: Self test
         run: |
