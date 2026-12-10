@@ -12,6 +12,20 @@
 - **只在办公室运行**：按定位范围和/或办公室网络判断，离开自动停止
 - **触发记录**：带抓拍图；在记录里点某张脸就能把这个人登记进名单
 
+## 下载
+
+每次推送到 main 都会自动构建，固定下载地址：
+
+https://github.com/ZHEQIUSHUI/PeekGuard/releases/latest/download/PeekGuard.zip
+
+仅支持 Apple Silicon、macOS 14+。应用是临时签名，解压后首次打开前先执行：
+
+```bash
+xattr -dr com.apple.quarantine PeekGuard.app
+```
+
+Release 包内含 InsightFace MobileFaceNet 模型，仅限非商业用途。
+
 ## 构建
 
 需要 macOS 14+、Apple Silicon、Xcode 命令行工具。
