@@ -1,0 +1,55 @@
+# PeekGuard
+
+轻量的 macOS 菜单栏防窥工具：有人盯着你的屏幕时，自动锁屏、隐藏或遮挡指定应用。人脸识别全部在本机完成。
+
+## 功能
+
+- **判定**：画面中间的大脸视为本人；其他人先看是否朝向屏幕，再做人脸识别，连续命中几次才触发
+- **名单**：每个人可设为「触发」或「不触发」，没登记过的陌生人触不触发也可以选（黑名单、白名单都能用）
+- **动作**：锁屏 / 隐藏指定应用 / 给指定应用窗口盖毛玻璃或纯色；人走后自动恢复（锁屏除外）
+- **省电**：每隔几秒才开一次摄像头拍一帧（间隔可调），发现可疑人脸时临时加快；内置耗电统计
+- **随时关闭**：全局快捷键 ⌃⌥⌘P，或暂停 30 分钟 / 1 小时 / 到明天；锁屏、合盖、摄像头被会议软件占用时自动停
+- **只在办公室运行**：按定位范围和/或办公室网络判断，离开自动停止
+- **触发记录**：带抓拍图；在记录里点某张脸就能把这个人登记进名单
+
+## 构建
+
+需要 macOS 14+、Apple Silicon、Xcode 命令行工具。
+
+### 1. 准备人脸识别模型
+
+用的是 [InsightFace](https://github.com/deepinsight/insightface) 的 MobileFaceNet（`w600k_mbf.onnx`，在 `buffalo_s` 模型包里）。该模型的许可只允许非商业研究用途，所以本仓库不附带模型文件，请自行下载、转换：
+
+```bash
+curl -LO https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_s.zip
+unzip -o buffalo_s.zip w600k_mbf.onnx
+python3 -m venv venv && ./venv/bin/pip install torch coremltools onnx onnx2torch onnxruntime
+./venv/bin/python tools/convert_facenet.py w600k_mbf.onnx Resources/FaceNet.mlpackage
+```
+
+转换可以在 Linux 或 macOS 上做。
+
+### 2. 编译
+
+```bash
+./build.sh          # 生成 build/PeekGuard.app（临时签名）
+```
+
+临时签名的应用每次重新编译后，系统会要求重新授权摄像头和定位。
+
+### 自检
+
+```bash
+build/PeekGuard.app/Contents/MacOS/PeekGuard --analyze /tmp/out photo1.jpg photo2.jpg
+```
+
+打印检测到的人脸、角度、两两相似度和耗时，对齐后的人脸存到输出目录。
+
+## 使用
+
+1. 打开应用，允许摄像头权限
+2. 设置 → 人员 → 「登记我自己」（坐在平时的位置正对摄像头）
+3. 菜单栏 → 「检测预览」，看自己的脸占画面多高，在「判定」页调整本人范围
+4. 在「动作」页选择要隐藏或遮挡的应用，可以先点「测试」看效果
+
+数据保存在 `~/Library/Application Support/PeekGuard/`，只在本机。
