@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Cache face model
         id: model
@@ -25,12 +25,18 @@ jobs:
           path: Resources/FaceNet.mlpackage
           key: facenet-${{ hashFiles('tools/convert_facenet.py') }}
 
+      - uses: actions/setup-python@v6
+        if: steps.model.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.11"
+
       - name: Convert face model
         if: steps.model.outputs.cache-hit != 'true'
         run: |
+          set -x
           curl -sSLO https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_s.zip
           unzip -o buffalo_s.zip w600k_mbf.onnx
-          python3 -m venv venv
+          python -m venv venv
           ./venv/bin/pip install -q torch==2.7.0 coremltools onnx onnx2torch onnxruntime "numpy<2.3"
           ./venv/bin/python tools/convert_facenet.py w600k_mbf.onnx Resources/FaceNet.mlpackage
 
